@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Alphabet Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .question-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .letter-display {
+            font-size: 6em;
+            font-weight: bold;
+            color: #764ba2;
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            font-size: 1.2em;
+            background: #f8f9fa;
+            border: 3px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .option-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option-btn.wrong {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background: #764ba2;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .game-over {
+            text-align: center;
+            display: none;
+        }
+
+        .game-over.show {
+            display: block;
+        }
+
+        .game-over h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: #333;
+        }
+
+        .restart-btn {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .restart-btn:hover {
+            background: #764ba2;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 15px 0;
+            min-height: 30px;
+        }
+
+        .feedback.correct {
+            color: #4caf50;
+        }
+
+        .feedback.wrong {
+            color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🔤 The Alphabet Game</h1>
+        <p class="subtitle">Test your alphabet knowledge!</p>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">Score</div>
+                <div class="score-value" id="score">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Question</div>
+                <div class="score-value" id="question-number">1/10</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Streak</div>
+                <div class="score-value" id="streak">0</div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="question-area">
+                <div class="letter-display" id="letter-display">A</div>
+                <div class="question-text" id="question-text">Which letter comes next?</div>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="options-grid" id="options-grid">
+                <button class="option-btn" data-answer="a">A</button>
+                <button class="option-btn" data-answer="b">B</button>
+                <button class="option-btn" data-answer="c">C</button>
+                <button class="option-btn" data-answer="d">D</button>
+            </div>
+
+            <button class="next-btn" id="next-btn">Next Question</button>
+        </div>
+
+        <div class="game-over" id="game-over">
+            <h2>🎉 Game Over!</h2>
+            <div class="final-score">
+                Your Score: <span id="final-score">0</span>/10
+            </div>
+            <button class="restart-btn" id="restart-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        class AlphabetGame {
+            constructor() {
+                this.score = 0;
+                this.currentQuestion = 1;
+                this.totalQuestions = 10;
+                this.streak = 0;
+                this.alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                this.questionTypes = ['next', 'previous', 'position'];
+                this.currentAnswer = '';
+                
+                this.initElements();
+                this.attachEventListeners();
+                this.generateQuestion();
+            }
+
+            initElements() {
+                this.scoreEl = document.getElementById('score');
+                this.questionNumberEl = document.getElementById('question-number');
+                this.streakEl = document.getElementById('streak');
+                this.letterDisplayEl = document.getElementById('letter-display');
+                this.questionTextEl = document.getElementById('question-text');
+                this.optionsGridEl = document.getElementById('options-grid');
+                this.nextBtnEl = document.getElementById('next-btn');
+                this.gameOverEl = document.getElementById('game-over');
+                this.finalScoreEl = document.getElementById('final-score');
+                this.restartBtnEl = document.getElementById('restart-btn');
+                this.feedbackEl = document.getElementById('feedback');
+            }
+
+            attachEventListeners() {
+                this.optionsGridEl.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('option-btn')) {
+                        this.handleAnswer(e.target);
+                    }
+                });
+
+                this.nextBtnEl.addEventListener('click', () => {
+                    this.nextQuestion();
+                });
+
+                this.restartBtnEl.addEventListener('click', () => {
+                    this.restart();
+                });
+            }
+
+            generateQuestion() {
+                const questionType = this.questionTypes[Math.floor(Math.random() * this.questionTypes.length)];
+                let letterIndex, letter, correctAnswer, question;
+
+                switch (questionType) {
+                    case 'next':
+                        letterIndex = Math.floor(Math.random() * 25); // 0-24 (A-Y)
+                        letter = this.alphabet[letterIndex];
+                        correctAnswer = this.alphabet[letterIndex + 1];
+                        question = `Which letter comes after ${letter}?`;
+                        break;
+                    
+                    case 'previous':
+                        letterIndex = Math.floor(Math.random() * 25) + 1; // 1-25 (B-Z)
+                        letter = this.alphabet[letterIndex];
+                        correctAnswer = this.alphabet[letterIndex - 1];
+                        question = `Which letter comes before ${letter}?`;
+                        break;
+                    
+                    case 'position':
+                        letterIndex = Math.floor(Math.random() * 26);
+                        letter = this.alphabet[letterIndex];
+                        correctAnswer = (letterIndex + 1).toString();
+                        question = `What position is ${letter} in the alphabet?`;
+                        break;
+                }
+
+                this.currentAnswer = correctAnswer;
+                this.letterDisplayEl.textContent = letter;
+                this.questionTextEl.textContent = question;
+                
+                this.generateOptions(questionType, correctAnswer, letterIndex);
+                this.feedbackEl.textContent = '';
+                this.feedbackEl.className = 'feedback';
+            }
+
+            generateOptions(questionType, correctAnswer, correctIndex) {
+                let options = [];
+                
+                if (questionType === 'position') {
+                    options = this.generateNumberOptions(correctIndex + 1);
+                } else {
+                    options = this.generateLetterOptions(correctAnswer);
+                }
+
+                // Shuffle options
+                options = this.shuffleArray(options);
+
+                // Update buttons
+                const buttons = this.optionsGridEl.querySelectorAll('.option-btn');
+                buttons.forEach((btn, index) => {
+                    btn.textContent = options[index];
+                    btn.dataset.answer = options[index];
+                    btn.disabled = false;
+                    btn.className = 'option-btn';
+                });
+            }
+
+            generateLetterOptions(correctAnswer) {
+                const options = [correctAnswer];
+                const correctIndex = this.alphabet.indexOf(correctAnswer);
+                
+                while (options.length < 4) {
+                    const randomIndex = Math.floor(Math.random() * 26);
+                    const letter = this.alphabet[randomIndex];
+                    
+                    // Avoid duplicates and try to keep options somewhat close
+                    if (!options.includes(letter) && Math.abs(randomIndex - correctIndex) <= 5) {
+                        options.push(letter);
+                    }
+                }
+                
+                return options;
+            }
+
+            generateNumberOptions(correctNumber) {
+                const options = [correctNumber.toString()];
+                
+                while (options.length < 4) {
+                    const offset = Math.floor(Math.random() * 6) - 3; // -3 to +3
+                    const number = correctNumber + offset;
+                    
+                    if (number > 0 && number <= 26 && !options.includes(number.toString())) {
+                        options.push(number.toString());
+                    }
+                }
+                
+                return options;
+            }
+
+            shuffleArray(array) {
+                const newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            }
+
+            handleAnswer(button) {
+                const userAnswer = button.dataset.answer;
+                const buttons = this.optionsGridEl.querySelectorAll('.option-btn');
+                
+                // Disable all buttons
+                buttons.forEach(btn => btn.disabled = true);
+
+                if (userAnswer === this.currentAnswer) {
+                    button.classList.add('correct');
+                    this.score += 10;
+                    this.streak++;
+                    this.feedbackEl.textContent = '✓ Correct!';
+                    this.feedbackEl.className = 'feedback correct';
+                } else {
+                    button.classList.add('wrong');
+                    this.streak = 0;
+                    this.feedbackEl.textContent = `✗ Wrong! The answer was ${this.currentAnswer}`;
+                    this.feedbackEl.className = 'feedback wrong';
+                    
+                    // Highlight the correct answer
+                    buttons.forEach(btn => {
+                        if (btn.dataset.answer === this.currentAnswer) {
+                            btn.classList.add('correct');
+                        }
+                    });
+                }
+
+                this.updateScore();
+                this.nextBtnEl.classList.add('show');
+            }
+
+            nextQuestion() {
+                this.currentQuestion++;
+                this.nextBtnEl.classList.remove('show');
+
+                if (this.currentQuestion > this.totalQuestions) {
+                    this.endGame();
+                } else {
+                    this.updateQuestionNumber();
+                    this.generateQuestion();
+                }
+            }
+
+            updateScore() {
+                this.scoreEl.textContent = this.score;
+                this.streakEl.textContent = this.streak;
+            }
+
+            updateQuestionNumber() {
+                this.questionNumberEl.textContent = `${this.currentQuestion}/${this.totalQuestions}`;
+            }
+
+            endGame() {
+                document.querySelector('.game-area').style.display = 'none';
+                this.finalScoreEl.textContent = this.score;
+                this.gameOverEl.classList.add('show');
+            }
+
+            restart() {
+                this.score = 0;
+                this.currentQuestion = 1;
+                this.streak = 0;
+                
+                this.updateScore();
+                this.updateQuestionNumber();
+                
+                document.querySelector('.game-area').style.display = 'block';
+                this.gameOverEl.classList.remove('show');
+                
+                this.generateQuestion();
+            }
+        }
+
+        // Initialize the game when the page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            new AlphabetGame();
+        });
+    </script>
+</body>
+</html>
